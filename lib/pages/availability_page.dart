@@ -1,8 +1,6 @@
-// lib/pages/availability_page.dart
-
 import 'package:flutter/material.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
-import 'package:medigo_doctor/main.dart'; // For supabase
+import 'package:medigo_shop/l10n/generated/app_localizations.dart'; // Fixed
+import 'package:medigo_shop/main.dart'; // Fixed
 import 'package:flutter_animate/flutter_animate.dart';
 
 class AvailabilityPage extends StatefulWidget {

@@ -440,7 +440,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get welcome => 'വീണ്ടും സ്വാഗതം,';
 
   @override
-  String get doctorLogin => 'ഡോക്ടർ പോർട്ടൽ ലോഗിൻ';
+  String get doctorLogin => 'Doctor Portal Login';
 
   @override
   String get manageAvailability => 'ലഭ്യത ക്രമീകരിക്കുക';

@@ -1,4 +1,4 @@
-# medigo_doctor
+# medigo_shop
 
 A new Flutter project.
 

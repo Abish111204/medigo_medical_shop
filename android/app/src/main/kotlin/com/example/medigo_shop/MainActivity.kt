@@ -1,4 +1,4 @@
-package com.example.medigo_doctor
+package com.example.medigo_shop
 
 import io.flutter.embedding.android.FlutterActivity
 

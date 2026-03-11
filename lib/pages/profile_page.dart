@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:medigo_shop/main.dart';
+import 'package:medigo_shop/login_page.dart'; // Needed for navigation
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
-import 'package:medigo_doctor/main.dart';
-import 'package:medigo_doctor/pages/edit_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -12,116 +11,179 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  late Future<Map<String, dynamic>> _profileFuture;
-  final _userId = supabase.auth.currentUser!.id;
-  final _email = supabase.auth.currentUser!.email;
+  bool _isLoading = true;
+  Map<String, dynamic> _shopData = {};
+  final _nameCtrl = TextEditingController();
+  final _placeCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  
+  // Time controllers
+  final _openCtrl = TextEditingController();
+  final _closeCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _profileFuture = _fetchProfile();
+    _fetchShopDetails();
   }
 
-  Future<Map<String, dynamic>> _fetchProfile() async {
+  Future<void> _fetchShopDetails() async {
     try {
-      final data = await supabase.from('profiles').select().eq('id', _userId).single();
-      return data;
-    } catch (e) { return {}; }
+      final userId = supabase.auth.currentUser!.id;
+      final data = await supabase.from('shops').select().eq('owner_id', userId).single();
+      
+      setState(() {
+        _shopData = data;
+        _nameCtrl.text = data['name'] ?? '';
+        _placeCtrl.text = data['place'] ?? '';
+        _phoneCtrl.text = data['phone_number'] ?? '';
+        _openCtrl.text = data['opening_time'] ?? '';
+        _closeCtrl.text = data['closing_time'] ?? '';
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _updateShop() async {
+    setState(() => _isLoading = true);
+    try {
+      await supabase.from('shops').update({
+        'name': _nameCtrl.text,
+        'place': _placeCtrl.text,
+        'phone_number': _phoneCtrl.text,
+        'opening_time': _openCtrl.text.isEmpty ? null : _openCtrl.text,
+        'closing_time': _closeCtrl.text.isEmpty ? null : _closeCtrl.text,
+      }).eq('id', _shopData['id']);
+
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Shop details updated!"), backgroundColor: Colors.green));
+      _fetchShopDetails();
+    } catch (e) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red));
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _pickTime(TextEditingController controller) async {
+    final picked = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+    if (picked != null && mounted) {
+      controller.text = '${picked.hour.toString().padLeft(2,'0')}:${picked.minute.toString().padLeft(2,'0')}:00';
+    }
+  }
+
+  // --- LOGOUT FUNCTION ---
+  Future<void> _logout() async {
+    await supabase.auth.signOut();
+    if (mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+        (route) => false, // Clears navigation history
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final translations = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    
     return Scaffold(
-      appBar: AppBar(title: Text(translations.profile)),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-          if (!snapshot.hasData || snapshot.data!.isEmpty) return Center(child: Text(translations.noNameSet));
-
-          final profile = snapshot.data!;
-          final firstName = profile['first_name'] ?? '';
-          final lastName = profile['last_name'] ?? '';
-          final fullName = (firstName.isEmpty && lastName.isEmpty) ? translations.noNameSet : '$firstName $lastName'.trim();
-          final phone = profile['phone_number'] ?? translations.noPhoneSet;
-          final dob = profile['dob'] ?? translations.notSet;
-
-          return ListView(
-            padding: const EdgeInsets.all(20.0),
+      appBar: AppBar(
+        title: const Text("Shop Profile"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout, color: Colors.red),
+            onPressed: _logout,
+            tooltip: "Logout",
+          )
+        ],
+      ),
+      body: _isLoading 
+        ? const Center(child: CircularProgressIndicator()) 
+        : ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              Column(
-                children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: theme.primaryColor.withOpacity(0.1),
-                    child: Icon(Icons.person_rounded, size: 60, color: theme.primaryColor),
-                  ).animate().scale(),
-                  const SizedBox(height: 16),
-                  Text(fullName, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                  Text(_email ?? 'No Email', style: theme.textTheme.titleMedium?.copyWith(color: Colors.grey)),
-                ],
-              ).animate().fadeIn(duration: 300.ms),
-              
+              Center(
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 50,
+                      backgroundColor: Theme.of(context).primaryColor.withOpacity(0.1),
+                      child: Icon(Icons.store, size: 50, color: Theme.of(context).primaryColor),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(_shopData['name'] ?? 'My Shop', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(20)),
+                      child: Text(_shopData['type']?.toUpperCase() ?? 'SHOP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.green.shade800)),
+                    )
+                  ],
+                ),
+              ).animate().fadeIn().scale(),
+
               const SizedBox(height: 32),
               
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    children: [
-                      _buildDetailRow(context, Icons.phone_rounded, translations.phoneNumber, phone),
-                      const Divider(height: 32),
-                      _buildDetailRow(context, Icons.calendar_month_rounded, translations.dob, dob),
-                    ],
+              const Text("Shop Details", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 16),
+              
+              TextField(controller: _nameCtrl, decoration: const InputDecoration(labelText: 'Shop Name', prefixIcon: Icon(Icons.storefront))),
+              const SizedBox(height: 16),
+              TextField(controller: _placeCtrl, decoration: const InputDecoration(labelText: 'Location / City', prefixIcon: Icon(Icons.location_on_outlined))),
+              const SizedBox(height: 16),
+              TextField(controller: _phoneCtrl, decoration: const InputDecoration(labelText: 'Contact Number', prefixIcon: Icon(Icons.phone_outlined)), keyboardType: TextInputType.phone),
+              
+              const SizedBox(height: 24),
+              const Text("Operating Hours", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 16),
+              
+              Row(
+                children: [
+                  Expanded(child: TextField(
+                    controller: _openCtrl, 
+                    readOnly: true, 
+                    onTap: () => _pickTime(_openCtrl),
+                    decoration: const InputDecoration(labelText: 'Opens At', prefixIcon: Icon(Icons.schedule))
+                  )),
+                  const SizedBox(width: 16),
+                  Expanded(child: TextField(
+                    controller: _closeCtrl, 
+                    readOnly: true, 
+                    onTap: () => _pickTime(_closeCtrl),
+                    decoration: const InputDecoration(labelText: 'Closes At', prefixIcon: Icon(Icons.schedule))
+                  )),
+                ],
+              ),
+
+              const SizedBox(height: 32),
+              
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _updateShop,
+                  icon: const Icon(Icons.save),
+                  label: const Text("Save Changes"),
+                  style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Logout Button (Bottom)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _logout,
+                  icon: const Icon(Icons.logout),
+                  label: const Text("Logout"),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(color: Colors.red),
                   ),
                 ),
-              ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.1),
-              
-              const SizedBox(height: 32),
-              
-              ElevatedButton.icon(
-                icon: const Icon(Icons.edit_rounded),
-                label: Text(translations.editProfile),
-                style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                onPressed: () async {
-                  final result = await Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => EditProfilePage(profile: profile)),
-                  );
-                  if (result == true) setState(() { _profileFuture = _fetchProfile(); });
-                },
-              ).animate().fadeIn(delay: 200.ms),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(BuildContext context, IconData icon, String label, String value) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: theme.primaryColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-          child: Icon(icon, size: 20, color: theme.primaryColor),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-              Text(value, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              ),
             ],
           ),
-        ),
-      ],
     );
   }
 }

@@ -1,7 +1,7 @@
 // lib/locale_provider.dart
 
 import 'package:flutter/material.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
+import 'package:medigo_shop/l10n/generated/app_localizations.dart';
 
 class LocaleProvider extends ChangeNotifier {
   // Default to English

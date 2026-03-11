@@ -1,5 +1,5 @@
-name: medigo_doctor
-description: A new Flutter project for the MediGo Doctor Portal.
+name: medigo_shop
+description: A new Flutter project for the MediGo shop Portal.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -15,9 +15,11 @@ dependencies:
   
   # === ALL REQUIRED PACKAGES ===
   supabase_flutter: ^2.5.8
+ 
   google_fonts: ^6.2.1
   intl: ^0.20.2 
   flutter_animate: ^4.5.0 # For animations
+  mobile_scanner: ^5.1.0  # <--- ADD THIS LINE
   provider: ^6.1.2 # For state management
   url_launcher: ^6.3.0 # For making calls
   table_calendar: ^3.1.2 # The calendar package

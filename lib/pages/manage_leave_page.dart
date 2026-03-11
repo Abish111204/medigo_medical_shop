@@ -1,7 +1,7 @@
 // lib/pages/manage_leave_page.dart
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:medigo_doctor/supabase_service.dart';
+import 'package:medigo_shop/supabase_service.dart';
 
 class ManageLeavePage extends StatefulWidget {
   final int doctorBigId;

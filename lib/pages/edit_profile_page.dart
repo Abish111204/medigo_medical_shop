@@ -1,8 +1,8 @@
 // lib/pages/edit_profile_page.dart
 
 import 'package:flutter/material.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
-import 'package:medigo_doctor/main.dart'; // For supabase
+import 'package:medigo_shop/l10n/generated/app_localizations.dart';
+import 'package:medigo_shop/main.dart'; // For supabase
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditProfilePage extends StatefulWidget {

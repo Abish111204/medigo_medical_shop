@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
-import 'package:medigo_doctor/main.dart';
-import 'package:medigo_doctor/pages/appointment_details_page.dart';
-import 'package:medigo_doctor/widgets/appointment_card.dart';
+import 'package:medigo_shop/l10n/generated/app_localizations.dart';
+import 'package:medigo_shop/main.dart';
+import 'package:medigo_shop/pages/appointment_details_page.dart';
+import 'package:medigo_shop/widgets/appointment_card.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 

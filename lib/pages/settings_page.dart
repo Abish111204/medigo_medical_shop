@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
-import 'package:medigo_doctor/main.dart';
-import 'package:medigo_doctor/theme_provider.dart';
+import 'package:medigo_shop/l10n/generated/app_localizations.dart'; // Fixed
+import 'package:medigo_shop/main.dart'; // Fixed
+import 'package:medigo_shop/theme_provider.dart'; // Fixed
 import 'package:provider/provider.dart';
-import 'package:medigo_doctor/login_page.dart';
+import 'package:medigo_shop/login_page.dart'; // Fixed
 import 'package:flutter_animate/flutter_animate.dart';
-import 'availability_page.dart';
 import 'language_page.dart';
-// Explicitly hiding SettingsPage if it was exported from here to avoid cycles, 
-// though 'show' is usually enough.
-import 'package:medigo_doctor/pages/manage_leave_page.dart';
+// Fixed
 
 class SettingsPage extends StatefulWidget {
   final int? doctorBigId;
@@ -57,8 +54,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(user?.email ?? 'Doctor', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                        Text("MediGo Doctor", style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
+                        Text(user?.email ?? 'User', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                        Text("MediGo Shop", style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
                       ],
                     ),
                   ),
@@ -69,28 +66,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
           const SizedBox(height: 32),
 
-          Text(translations.schedule.toUpperCase(), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.secondary, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-          const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                _buildSettingTile(
-                  icon: Icons.event_available_rounded,
-                  title: translations.manageAvailability,
-                  onTap: () => widget.doctorBigId != null ? Navigator.of(context).push(MaterialPageRoute(builder: (context) => AvailabilityPage(doctorBigId: widget.doctorBigId!))) : null,
-                ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                _buildSettingTile(
-                  icon: Icons.event_busy_rounded,
-                  title: translations.manageLeave,
-                  onTap: () => widget.doctorBigId != null ? Navigator.of(context).push(MaterialPageRoute(builder: (context) => ManageLeavePage(doctorBigId: widget.doctorBigId!))) : null,
-                ),
-              ],
-            ),
-          ).animate().fadeIn(delay: 100.ms),
-
-          const SizedBox(height: 24),
-
+          // For the Shop app, you might not need Availability/Leave pages, 
+          // but if you keep them, ensure they are imported correctly.
           Text(translations.appSettings.toUpperCase(), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.secondary, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
           const SizedBox(height: 8),
           Card(
@@ -109,7 +86,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       themeProvider.setThemeMode(value ? ThemeMode.dark : ThemeMode.light);
                       _updateTheme(value);
                     },
-                    activeColor: theme.primaryColor,
+                    activeThumbColor: theme.primaryColor,
                   ),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),

@@ -1,6 +1,6 @@
 {
-    "name": "medigo_doctor",
-    "short_name": "medigo_doctor",
+    "name": "medigo_shop",
+    "short_name": "medigo_shop",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -434,7 +434,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get welcome => 'वापसी पर स्वागत है,';
 
   @override
-  String get doctorLogin => 'डॉक्टर पोर्टल लॉगिन';
+  String get doctorLogin => 'Doctor Portal Login';
 
   @override
   String get manageAvailability => 'उपलब्धता प्रबंधित करें';

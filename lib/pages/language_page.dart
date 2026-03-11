@@ -1,9 +1,7 @@
-// lib/pages/language_page.dart
-
 import 'package:flutter/material.dart';
-import 'package:medigo_doctor/l10n/generated/app_localizations.dart';
-import 'package:medigo_doctor/main.dart'; // For supabase
-import 'package:medigo_doctor/locale_provider.dart'; // <-- IMPORT
+import 'package:medigo_shop/l10n/generated/app_localizations.dart'; // Fixed
+import 'package:medigo_shop/main.dart'; // Fixed
+import 'package:medigo_shop/locale_provider.dart'; // Fixed
 import 'package:provider/provider.dart';
 
 class LanguagePage extends StatefulWidget {
@@ -47,7 +45,6 @@ class _LanguagePageState extends State<LanguagePage> {
   }
 
   Future<void> _saveLanguage(String langName, String langCode) async {
-    // If it's already selected, do nothing
     if (langName == _selectedLanguage) {
        Navigator.of(context).pop();
        return;
@@ -62,11 +59,8 @@ class _LanguagePageState extends State<LanguagePage> {
           .eq('id', userId);
       
       if (mounted) {
-        // --- THIS IS THE FIX ---
-        // Call the provider to change the app's language NOW
         Provider.of<LocaleProvider>(context, listen: false)
             .setLocale(Locale(langCode));
-        // --- END OF FIX ---
 
         setState(() {
           _selectedLanguage = langName;
